@@ -1,0 +1,148 @@
+<%
+const layoutData = {
+    title: 'Cấu hình Auto Unlock - BingX P2P',
+    body: `
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-unlock me-2"></i>Cấu hình Auto Unlock
+                </h4>
+            </div>
+            <div class="card-body">
+                <form id="autoUnlockForm">
+                    <div class="mb-3">
+                        <label class="form-label">URL API Bank</label>
+                        <input type="url" class="form-control" name="url_api_bank" required>
+                        <div class="form-text">Địa chỉ API của ngân hàng để kiểm tra giao dịch</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Số tiền tối đa unlock (VND)</label>
+                            <input type="number" class="form-control" name="max_amount_unlock" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Thời gian delay (giây)</label>
+                            <input type="number" class="form-control" name="delay_seconds" value="30" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="unlock_status" id="unlockStatus">
+                            <label class="form-check-label" for="unlockStatus">
+                                Kích hoạt Auto Unlock
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-save me-2"></i>Lưu cấu hình
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Status Display -->
+                <div class="mt-5">
+                    <h5>Trạng thái hệ thống</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                                    <h6 class="card-title mt-2">Trạng thái</h6>
+                                    <p class="card-text" id="unlockStatusText">Đang tải...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <i class="bi bi-exclamation-triangle text-warning" style="font-size: 2rem;"></i>
+                                    <h6 class="card-title mt-2">Lỗi API Bank</h6>
+                                    <p class="card-text fs-4 fw-bold" id="errorCount">-</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <i class="bi bi-clock text-info" style="font-size: 2rem;"></i>
+                                    <h6 class="card-title mt-2">Delay</h6>
+                                    <p class="card-text fs-4 fw-bold" id="delayTime">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load auto unlock config on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAutoUnlockConfig();
+    });
+
+    function loadAutoUnlockConfig() {
+        fetch('/api/auto-unlock/config')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayConfig(data.config);
+                } else {
+                    console.error('Error loading config:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    }
+
+    function displayConfig(config) {
+        if (config) {
+            document.querySelector('input[name="url_api_bank"]').value = config.url_api_bank || '';
+            document.querySelector('input[name="max_amount_unlock"]').value = config.max_amount_unlock || '';
+            document.querySelector('input[name="delay_seconds"]').value = config.delay_seconds || 30;
+            document.querySelector('input[name="unlock_status"]').checked = config.unlock_status || false;
+            
+            // Update status display
+            document.getElementById('unlockStatusText').textContent = config.unlock_status ? 'Hoạt động' : 'Tạm dừng';
+            document.getElementById('errorCount').textContent = config.count_error_api_bank || 0;
+            document.getElementById('delayTime').textContent = (config.delay_seconds || 30) + 's';
+        }
+    }
+
+    document.getElementById('autoUnlockForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        
+        fetch('/api/auto-unlock/config', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Cấu hình đã được lưu thành công!');
+                loadAutoUnlockConfig();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Lỗi kết nối');
+        });
+    });
+</script>
+    `
+};
+%>
+<%- include('layout', layoutData) %>

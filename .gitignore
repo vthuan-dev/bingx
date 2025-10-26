@@ -1,0 +1,22 @@
+# Node modules
+node_modules/
+bingx-v2/backend/node_modules/
+
+# Environment files
+.env
+bingx-v2/backend/.env
+
+# Package lock
+package-lock.json
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp

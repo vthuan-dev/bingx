@@ -1,0 +1,181 @@
+<%
+const layoutData = {
+    title: 'Profile - BingX P2P',
+    body: `
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-person-circle me-2"></i>Thông tin cá nhân
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">API Key</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="<%= user.api_key %>" readonly>
+                                <button class="btn btn-outline-secondary" onclick="copyToClipboard('<%= user.api_key %>')">
+                                    <i class="bi bi-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Trạng thái API</label>
+                            <div>
+                                <% if (user.api_status === 1) { %>
+                                    <span class="badge bg-success fs-6">
+                                        <i class="bi bi-check-circle me-1"></i>Hoạt động
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge bg-danger fs-6">
+                                        <i class="bi bi-x-circle me-1"></i>Không hoạt động
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ngày tạo</label>
+                            <p class="form-control-plaintext"><%= new Date(user.created_at).toLocaleDateString('vi-VN') %></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Cập nhật lần cuối</label>
+                            <p class="form-control-plaintext"><%= new Date(user.updated_at).toLocaleDateString('vi-VN') %></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="mb-3">Thống kê hoạt động</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="bi bi-list-ul text-primary" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Tổng đơn hàng</h6>
+                                        <p class="card-text fs-4 fw-bold" id="totalOrders">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="bi bi-megaphone text-success" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Quảng cáo</h6>
+                                        <p class="card-text fs-4 fw-bold" id="totalAds">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="bi bi-qr-code text-warning" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">QR Codes</h6>
+                                        <p class="card-text fs-4 fw-bold" id="totalQRs">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="bi bi-currency-exchange text-info" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Giá điều chỉnh</h6>
+                                        <p class="card-text fs-4 fw-bold" id="totalPrices">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <a href="/logout" class="btn btn-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load statistics on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadStatistics();
+    });
+
+    function loadStatistics() {
+        // Load orders count
+        fetch('/api/orders')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('totalOrders').textContent = data.orders.length;
+                }
+            })
+            .catch(error => console.error('Error loading orders:', error));
+
+        // Load ads count
+        fetch('/api/ads')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('totalAds').textContent = data.ads.length;
+                }
+            })
+            .catch(error => console.error('Error loading ads:', error));
+
+        // Load price ads count
+        fetch('/api/price/list')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('totalPrices').textContent = data.ads.length;
+                }
+            })
+            .catch(error => console.error('Error loading prices:', error));
+
+        // QR codes count (mock data)
+        document.getElementById('totalQRs').textContent = '0';
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            // Show success message
+            const button = event.target.closest('button');
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="bi bi-check"></i>';
+            button.classList.remove('btn-outline-secondary');
+            button.classList.add('btn-success');
+            
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.classList.remove('btn-success');
+                button.classList.add('btn-outline-secondary');
+            }, 2000);
+        }).catch(err => {
+            console.error('Error copying to clipboard:', err);
+            alert('Không thể sao chép vào clipboard');
+        });
+    }
+</script>
+    `
+};
+%>
+<%- include('layout', layoutData) %>

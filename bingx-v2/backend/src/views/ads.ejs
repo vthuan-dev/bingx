@@ -1,0 +1,257 @@
+<%
+const layoutData = {
+    title: 'Quản lý quảng cáo - BingX P2P',
+    body: `
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-megaphone me-2"></i>Danh sách quảng cáo
+                </h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAdModal">
+                    <i class="bi bi-plus-circle me-1"></i>Thêm quảng cáo
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Filters -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <select class="form-select" id="typeFilter">
+                            <option value="">Tất cả loại</option>
+                            <option value="BUY">Mua</option>
+                            <option value="SELL">Bán</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="1">Hoạt động</option>
+                            <option value="0">Tạm dừng</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary" onclick="loadAds()">
+                            <i class="bi bi-search me-1"></i>Tìm kiếm
+                        </button>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <button class="btn btn-success" onclick="loadAds()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ads Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Loại</th>
+                                <th>Giá</th>
+                                <th>Bước</th>
+                                <th>Số tiền giao dịch</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Đang tải...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Ad Modal -->
+<div class="modal fade" id="addAdModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm quảng cáo mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addAdForm">
+                    <div class="mb-3">
+                        <label class="form-label">Loại giao dịch</label>
+                        <select class="form-select" name="type" required>
+                            <option value="BUY">Mua</option>
+                            <option value="SELL">Bán</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Giá (VND)</label>
+                        <input type="number" class="form-control" name="price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bước</label>
+                        <input type="number" class="form-control" name="step" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số tiền giao dịch (VND)</label>
+                        <input type="number" class="form-control" name="trans_amount" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="addAd()">Thêm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load ads on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAds();
+    });
+
+    function loadAds() {
+        const type = document.getElementById('typeFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        
+        fetch(`/api/ads?type=${type}&status=${status}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayAds(data.ads);
+                } else {
+                    console.error('Error loading ads:', data.message);
+                    displayError('Không thể tải danh sách quảng cáo');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                displayError('Lỗi kết nối');
+            });
+    }
+
+    function displayAds(ads) {
+        const tbody = document.getElementById('adsTableBody');
+        
+        if (ads.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Không có quảng cáo nào</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = ads.map(ad => `
+            <tr>
+                <td><code>${ad.ad_id}</code></td>
+                <td>
+                    <span class="badge ${ad.type === 'BUY' ? 'bg-success' : 'bg-warning'}">
+                        ${ad.type === 'BUY' ? 'Mua' : 'Bán'}
+                    </span>
+                </td>
+                <td>${formatCurrency(ad.price)} VND</td>
+                <td>${ad.step}</td>
+                <td>${formatCurrency(ad.trans_amount)} VND</td>
+                <td>
+                    <span class="badge ${ad.status ? 'bg-success' : 'bg-secondary'}">
+                        ${ad.status ? 'Hoạt động' : 'Tạm dừng'}
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editAd('${ad.ad_id}')">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-${ad.status ? 'warning' : 'success'}" onclick="toggleAd('${ad.ad_id}')">
+                        <i class="bi bi-${ad.status ? 'pause' : 'play'}"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAd('${ad.ad_id}')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN').format(amount);
+    }
+
+    function displayError(message) {
+        const tbody = document.getElementById('adsTableBody');
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${message}</td></tr>`;
+    }
+
+    function addAd() {
+        const form = document.getElementById('addAdForm');
+        const formData = new FormData(form);
+        
+        fetch('/api/ads', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addAdModal')).hide();
+                form.reset();
+                loadAds();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Lỗi kết nối');
+        });
+    }
+
+    function editAd(id) {
+        alert(`Chỉnh sửa quảng cáo: ${id}`);
+    }
+
+    function toggleAd(id) {
+        fetch(`/api/ads/${id}/toggle`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadAds();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Lỗi kết nối');
+        });
+    }
+
+    function deleteAd(id) {
+        if (confirm('Bạn có chắc muốn xóa quảng cáo này?')) {
+            fetch(`/api/ads/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadAds();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Lỗi kết nối');
+            });
+        }
+    }
+</script>
+    `
+};
+%>
+<%- include('layout', layoutData) %>

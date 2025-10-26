@@ -1,0 +1,236 @@
+<%
+const layoutData = {
+    title: 'Quản lý giá - BingX P2P',
+    body: `
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-currency-exchange me-2"></i>Quản lý giá quảng cáo
+                </h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPriceModal">
+                    <i class="bi bi-plus-circle me-1"></i>Thêm giá mới
+                </button>
+            </div>
+            <div class="card-body">
+                <!-- Price Ads Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Loại</th>
+                                <th>Giá gốc</th>
+                                <th>Giá điều chỉnh</th>
+                                <th>Chênh lệch</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="priceTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Đang tải...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Price Modal -->
+<div class="modal fade" id="addPriceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm giá quảng cáo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addPriceForm">
+                    <div class="mb-3">
+                        <label class="form-label">Loại giao dịch</label>
+                        <select class="form-select" name="type" required>
+                            <option value="BUY">Mua</option>
+                            <option value="SELL">Bán</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Giá gốc (VND)</label>
+                        <input type="number" class="form-control" name="original_price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Giá điều chỉnh (VND)</label>
+                        <input type="number" class="form-control" name="adjusted_price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="addPrice()">Thêm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load price ads on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadPriceAds();
+    });
+
+    function loadPriceAds() {
+        fetch('/api/price/list')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayPriceAds(data.ads);
+                } else {
+                    console.error('Error loading price ads:', data.message);
+                    displayError('Không thể tải danh sách giá quảng cáo');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                displayError('Lỗi kết nối');
+            });
+    }
+
+    function displayPriceAds(ads) {
+        const tbody = document.getElementById('priceTableBody');
+        
+        if (ads.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Không có giá quảng cáo nào</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = ads.map(ad => {
+            const difference = ad.adjusted_price - ad.original_price;
+            const differencePercent = ((difference / ad.original_price) * 100).toFixed(2);
+            
+            return `
+                <tr>
+                    <td><code>${ad.id}</code></td>
+                    <td>
+                        <span class="badge ${ad.type === 'BUY' ? 'bg-success' : 'bg-warning'}">
+                            ${ad.type === 'BUY' ? 'Mua' : 'Bán'}
+                        </span>
+                    </td>
+                    <td>${formatCurrency(ad.original_price)} VND</td>
+                    <td>${formatCurrency(ad.adjusted_price)} VND</td>
+                    <td>
+                        <span class="${difference >= 0 ? 'text-success' : 'text-danger'}">
+                            ${difference >= 0 ? '+' : ''}${formatCurrency(difference)} VND
+                            (${differencePercent}%)
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge ${ad.status ? 'bg-success' : 'bg-secondary'}">
+                            ${ad.status ? 'Hoạt động' : 'Tạm dừng'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editPrice('${ad.id}')">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-${ad.status ? 'warning' : 'success'}" onclick="togglePrice('${ad.id}')">
+                            <i class="bi bi-${ad.status ? 'pause' : 'play'}"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deletePrice('${ad.id}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN').format(amount);
+    }
+
+    function displayError(message) {
+        const tbody = document.getElementById('priceTableBody');
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${message}</td></tr>`;
+    }
+
+    function addPrice() {
+        const form = document.getElementById('addPriceForm');
+        const formData = new FormData(form);
+        
+        fetch('/api/price/add', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addPriceModal')).hide();
+                form.reset();
+                loadPriceAds();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Lỗi kết nối');
+        });
+    }
+
+    function editPrice(id) {
+        alert(`Chỉnh sửa giá: ${id}`);
+    }
+
+    function togglePrice(id) {
+        fetch(`/api/price/toggle-status/${id}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadPriceAds();
+            } else {
+                alert('Lỗi: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Lỗi kết nối');
+        });
+    }
+
+    function deletePrice(id) {
+        if (confirm('Bạn có chắc muốn xóa giá quảng cáo này?')) {
+            fetch(`/api/price/remove/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadPriceAds();
+                } else {
+                    alert('Lỗi: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Lỗi kết nối');
+            });
+        }
+    }
+</script>
+    `
+};
+%>
+<%- include('layout', layoutData) %>

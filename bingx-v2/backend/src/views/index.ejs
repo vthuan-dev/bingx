@@ -1,0 +1,1201 @@
+<style>
+    .tabs-container {
+        background: white;
+        border-radius: 12px;
+        padding: 0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 123, 255, 0.1);
+    }
+    
+    .tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 3px solid #007bff;
+        padding: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 0;
+        box-shadow: inset 0 -2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tab {
+        padding: 18px 30px;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 15px;
+        background: transparent;
+        position: relative;
+    }
+    
+    .tab i {
+        font-size: 20px;
+        transition: transform 0.3s;
+    }
+    
+    .tab:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .tab:hover i {
+        transform: scale(1.1);
+    }
+    
+    .tab.active {
+        color: white;
+        border-bottom-color: #fff;
+        background: rgba(255, 255, 255, 0.15);
+        font-weight: 600;
+        box-shadow: 0 -3px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tab.active::before {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: white;
+        box-shadow: 0 -2px 10px rgba(255, 255, 255, 0.5);
+    }
+    
+    .tab-content {
+        display: none;
+        padding: 40px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+        min-height: 450px;
+        animation: fadeIn 0.4s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .section-title i {
+        color: #007bff;
+        font-size: 22px;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+        padding: 18px 25px;
+        font-weight: 700;
+        font-size: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-bottom: none;
+    }
+    
+    .card-body {
+        padding: 25px;
+        background: white;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #495057;
+    }
+    
+    .form-control {
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #fff;
+    }
+    
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.15);
+        outline: none;
+        transform: translateY(-2px);
+    }
+    
+    .form-control:hover {
+        border-color: #007bff;
+    }
+    
+    .form-text {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 6px;
+    }
+    
+    .btn {
+        padding: 12px 28px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn:active {
+        transform: translateY(-1px);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+    
+    .btn-success:hover {
+        background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+    }
+    
+    .btn-group .btn {
+        padding: 10px 20px;
+    }
+    
+    .table {
+        margin-bottom: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .table thead th {
+        border-bottom: 3px solid #007bff;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 16px 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        text-transform: uppercase;
+        color: white;
+        letter-spacing: 0.5px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .table tbody td {
+        padding: 16px 14px;
+        font-size: 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+    
+    .table tbody tr:hover {
+        background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%);
+        transform: scale(1.01);
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.1);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: #999;
+    }
+    
+    .empty-state i {
+        font-size: 56px;
+        margin-bottom: 15px;
+        display: block;
+        color: #dee2e6;
+    }
+    
+    .empty-state p {
+        font-size: 15px;
+        margin: 0;
+        color: #6c757d;
+    }
+    
+    .alert {
+        padding: 15px 20px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border-left: 4px solid;
+    }
+    
+    .alert-success {
+        background: #d4edda;
+        border-left-color: #28a745;
+        color: #155724;
+    }
+    
+    .btn-group-custom {
+        display: flex;
+        gap: 0;
+    }
+    
+    .btn-toggle {
+        flex: 1;
+        padding: 14px 28px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-toggle::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-toggle:hover::before {
+        left: 100%;
+    }
+    
+    .btn-toggle:first-child {
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+        border-right: 2px solid #e0e0e0;
+    }
+    
+    .btn-toggle:last-child {
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+        border-left: none;
+    }
+    
+    .btn-toggle:hover {
+        background: linear-gradient(135deg, #f0f7ff 0%, #e3f2fd 100%);
+        border-color: #007bff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+    }
+    
+    .btn-toggle.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #764ba2;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-toggle.active:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+    }
+    
+    /* QR Code Styling */
+    .qr-image {
+        width: 80px;
+        height: 80px;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: transform 0.2s;
+    }
+    
+    .qr-image:hover {
+        transform: scale(1.1);
+    }
+    
+    /* Status Badge */
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-waiting {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-paid {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    /* Countdown */
+    .countdown-cell {
+        font-weight: 600;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .countdown-urgent {
+        color: #dc3545;
+    }
+    
+    .countdown-warning {
+        color: #ffc107;
+    }
+    
+    .countdown-normal {
+        color: #28a745;
+    }
+    
+    /* Loading spinner */
+    .spinner-border-sm {
+        width: 1rem;
+        height: 1rem;
+        border-width: 0.15em;
+    }
+    
+    /* Modal QR */
+    .qr-modal-image {
+        max-width: 300px;
+        margin: 20px auto;
+    }
+    
+    /* Order ID styling */
+    .order-id {
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        color: #007bff;
+        font-size: 13px;
+    }
+    
+    /* Bank Info Styling */
+    .bank-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .bank-name {
+        font-weight: 600;
+        font-size: 13px;
+    }
+    
+    .bank-account {
+        font-size: 12px;
+        color: #6c757d;
+        font-family: 'Courier New', monospace;
+    }
+    
+    /* Seller Info */
+    .seller-info {
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    /* Price and Amount cells */
+    .price-cell, .amount-cell {
+        font-weight: 600;
+        color: #007bff;
+    }
+    
+    /* Form styling for Price tab */
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+    }
+    
+    .form-control[placeholder] {
+        color: #6c757d;
+    }
+    
+    /* Table cell alignment */
+    .text-center {
+        text-align: center;
+    }
+    
+    .text-end {
+        text-align: right;
+    }
+</style>
+
+<div class="tabs-container">
+    <div class="tabs">
+        <div class="tab active" data-tab="qr">
+            <i class="bi bi-qr-code"></i>
+            Tự động tạo mã QR thanh toán
+        </div>
+        <div class="tab" data-tab="unlock">
+            <i class="bi bi-unlock-fill"></i>
+            Tự động mở khóa lệnh
+        </div>
+        <div class="tab" data-tab="price">
+            <i class="bi bi-currency-dollar"></i>
+            Tự động chỉnh sửa giá quảng cáo
+        </div>
+    </div>
+    
+    <!-- QR Tab Content -->
+    <div class="tab-content active" id="tab-qr">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="mb-4">
+                    <div class="section-title">
+                        <i class="bi bi-gear me-2"></i>Cài đặt nội dung chuyển khoản
+                    </div>
+                    <div class="btn-group-custom">
+                        <button type="button" class="btn-toggle active" id="description_order_id">
+                            <i class="bi bi-file-earmark-text me-2"></i>Mã lệnh
+                        </button>
+                        <button type="button" class="btn-toggle" id="description_default">
+                            <i class="bi bi-file-earmark me-2"></i>Mặc định
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="section-title">
+                        <i class="bi bi-list-ul"></i>Danh sách đơn hàng
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>TRẠNG THÁI</th>
+                                    <th>MÃ LỆNH</th>
+                                    <th>SỐ LƯỢNG (USDT)</th>
+                                    <th>GIÁ (VNĐ/USDT)</th>
+                                    <th>TỔNG TIỀN</th>
+                                    <th>THỜI GIAN CÒN LẠI</th>
+                                    <th>NGƯỜI BÁN</th>
+                                    <th>NGÂN HÀNG</th>
+                                    <th>QR CODE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="9" class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>Không có đơn hàng nào</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Unlock Tab Content -->
+    <div class="tab-content" id="tab-unlock">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="section-title">
+                    <i class="bi bi-building me-2"></i>Cấu hình tự động mở khoá
+                </div>
+                
+                <form id="autoUnlockForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-link-45deg me-2"></i>URL API Bank
+                        </label>
+                        <input type="url" class="form-control" name="url_api_bank" placeholder="https://api.sieuthicode.net/..." required>
+                        <div class="form-text">URL API trả về danh sách giao dịch ngân hàng theo định dạng JSON chuẩn</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-currency-dollar me-2"></i>Số tiền tối đa để mở khóa (VND)
+                        </label>
+                        <input type="number" class="form-control" name="max_amount_unlock" value="50000000" required>
+                        <div class="form-text">Chỉ mở khóa các lệnh có số tiền nhỏ hơn hoặc bằng giá trị này</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-clock me-2"></i>Thời gian delay (giây)
+                        </label>
+                        <input type="number" class="form-control" name="delay_seconds" value="30" required>
+                        <div class="form-text">Thời gian chờ trước khi tự động mở khóa sau khi khách thanh toán đủ</div>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <strong>Trạng thái:</strong> Đã cấu hình
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Kiểm tra & Lưu cấu hình
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Price Tab Content -->
+    <div class="tab-content" id="tab-price">
+        <div class="row">
+            <!-- Sell Ads Panel -->
+            <div class="col-md-6 mb-4">
+                <div class="card" style="border-top: 4px solid #27ae60;">
+                    <div class="card-header text-white" style="background: #27ae60;">
+                        <h5 class="mb-0">
+                            <i class="bi bi-currency-dollar me-2"></i>Quảng cáo BÁN - Chỉnh sửa giá
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="sellAdForm">
+                            <div class="form-group">
+                                <label class="form-label"># ID Quảng cáo BÁN *</label>
+                                <input type="text" class="form-control" placeholder="Nhập ID quảng cáo bán" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">% Trượt giá (đ) *</label>
+                                <input type="text" class="form-control" placeholder="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Giá lọc (VNĐ) *</label>
+                                <input type="text" class="form-control" value="2000000" required>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-plus-circle me-2"></i>Thêm quảng cáo BÁN
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Running Sell Ads -->
+                <div class="card mt-3" style="border-top: 4px solid #27ae60;">
+                    <div class="card-header text-white" style="background: #27ae60;">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list-ul me-2"></i>Quảng cáo BÁN đang chạy
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID Bán</th>
+                                    <th>Giá bán</th>
+                                    <th>Trượt giá</th>
+                                    <th>Giá lọc</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingSellPriceTableBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <p style="font-size: 14px;">Chưa có quảng cáo nào</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Buy Ads Panel -->
+            <div class="col-md-6 mb-4">
+                <div class="card" style="border-top: 4px solid #3498db;">
+                    <div class="card-header text-white" style="background: #3498db;">
+                        <h5 class="mb-0">
+                            <i class="bi bi-currency-dollar me-2"></i>Quảng cáo MUA - Chỉnh sửa giá
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="buyAdForm">
+                            <div class="form-group">
+                                <label class="form-label"># ID Quảng cáo MUA *</label>
+                                <input type="text" class="form-control" placeholder="Nhập ID quảng cáo mua" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">% Trượt giá (%) *</label>
+                                <input type="text" class="form-control" placeholder="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Giá lọc (VNĐ) *</label>
+                                <input type="text" class="form-control" value="2000000" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-plus-circle me-2"></i>Thêm quảng cáo MUA
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Running Buy Ads -->
+                <div class="card mt-3" style="border-top: 4px solid #3498db;">
+                    <div class="card-header text-white" style="background: #3498db;">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list-ul me-2"></i>Quảng cáo MUA đang chạy
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID Mua</th>
+                                    <th>Giá mua</th>
+                                    <th>Trượt giá</th>
+                                    <th>Giá lọc</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingBuyPriceTableBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <p style="font-size: 14px;">Chưa có quảng cáo nào</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal QR Code -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrModalLabel">
+                    <i class="bi bi-qr-code me-2"></i>Chi tiết QR thanh toán
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="qrModalImage" src="" alt="QR Code" class="qr-modal-image mb-3">
+                <div class="text-start">
+                    <p><strong>🏦 Ngân hàng:</strong> <span id="modalBank"></span></p>
+                    <p><strong>💳 Số tài khoản:</strong> <span id="modalAccount"></span></p>
+                    <p><strong>👤 Chủ tài khoản:</strong> <span id="modalSeller"></span></p>
+                    <p><strong>🏷️ Mã lệnh:</strong> <span id="modalOrderId" class="order-id"></span></p>
+                    <p><strong>💰 Số tiền:</strong> <span id="modalAmount" class="amount-cell"></span></p>
+                    <p><strong>⏰ Thời gian còn lại:</strong> <span id="modalTimeLeft" class="countdown-text"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success me-2" id="markPaidBtn">
+                    <i class="bi bi-check-circle me-1"></i>Đã thanh toán
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let currentOrders = [];
+    let contentType = 'order_code'; // 'order_code' or 'default'
+    let currentModalOrder = null;
+    let countdownInterval = null;
+    let dataRefreshInterval = null;
+
+    // Tab switching functionality
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const tabId = this.getAttribute('data-tab');
+            
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked tab
+            this.classList.add('active');
+            
+            // Show corresponding content
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            // Load data for active tab
+            if (tabId === 'qr') {
+                loadOrders();
+            } else if (tabId === 'price') {
+                loadAds();
+            }
+        });
+    });
+    
+    // Toggle button functionality cho description
+    document.getElementById('description_order_id')?.addEventListener('click', function() {
+        document.querySelectorAll('#description_order_id, #description_default').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        contentType = 'order_code';
+        regenerateAllQRs();
+    });
+    
+    document.getElementById('description_default')?.addEventListener('click', function() {
+        document.querySelectorAll('#description_order_id, #description_default').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        contentType = 'default';
+        regenerateAllQRs();
+    });
+    
+    // Handle auto-unlock form submission
+    document.getElementById('autoUnlockForm')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            url_api_bank: this.url_api_bank.value,
+            max_amount_unlock: this.max_amount_unlock.value,
+            delay_seconds: this.delay_seconds.value
+        };
+        
+        try {
+            const response = await fetch('/api/auto-unlock/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            showToast('success', 'Cấu hình đã được lưu thành công!');
+        } catch (error) {
+            showToast('error', 'Có lỗi xảy ra khi lưu cấu hình!');
+        }
+    });
+    
+    // Handle sell ad form submission
+    document.getElementById('sellAdForm')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            ad_id: this.querySelector('[placeholder*="Nhập ID quảng cáo bán"]').value,
+            step: this.querySelector('[placeholder="0"]').value,
+            trans_amount: this.querySelector('[value="2000000"]').value,
+            type: 'sell'
+        };
+        
+        try {
+            const response = await fetch('/api/ads/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                showToast('success', 'Thêm quảng cáo BÁN thành công!');
+                this.reset();
+                loadAds('sell');
+            }
+        } catch (error) {
+            showToast('error', 'Có lỗi xảy ra!');
+        }
+    });
+    
+    // Handle buy ad form submission
+    document.getElementById('buyAdForm')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            ad_id: this.querySelector('[placeholder*="Nhập ID quảng cáo mua"]').value,
+            step: this.querySelector('[placeholder="0"]').value,
+            trans_amount: this.querySelector('[value="2000000"]').value,
+            type: 'buy'
+        };
+        
+        try {
+            const response = await fetch('/api/ads/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                showToast('success', 'Thêm quảng cáo MUA thành công!');
+                this.reset();
+                loadAds('buy');
+            }
+        } catch (error) {
+            showToast('error', 'Có lỗi xảy ra!');
+        }
+    });
+
+    // Load orders from API
+    async function loadOrders() {
+        try {
+            const response = await fetch('/api/orders');
+            const data = await response.json();
+            
+            if (data.success) {
+                currentOrders = data.data.orders || [];
+                renderOrders();
+            }
+        } catch (error) {
+            console.error('Error loading orders:', error);
+        }
+    }
+
+    // Render orders to table
+    function renderOrders() {
+        const tbody = document.querySelector('#tab-qr .table tbody');
+        
+        if (!currentOrders || currentOrders.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>Không có đơn hàng nào</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        tbody.innerHTML = currentOrders.map(order => {
+            const qrUrl = generateQRUrl(order);
+            const countdown = formatCountdown(order.remainingOrderExpirySeconds || 0);
+            const statusClass = order.orderStatus === 1 ? 'status-waiting' : 'status-paid';
+            const statusText = order.orderStatus === 1 ? 'Chờ thanh toán' : 'Đã thanh toán';
+            
+            return `
+                <tr>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td><span class="order-id">${order.order_id}</span></td>
+                    <td><strong>${order.quantity || 0} USDT</strong></td>
+                    <td><span class="price-cell">${formatCurrency(order.price || 0)} ₫</span></td>
+                    <td><span class="amount-cell">${formatCurrency(order.amount || 0)} ₫</span></td>
+                    <td><span class="countdown-cell">${countdown}</span></td>
+                    <td><span class="seller-info">${order.seller_info?.real_name || 'N/A'}</span></td>
+                    <td>
+                        <div class="bank-info">
+                            <div class="bank-name">${order.payment_info?.bank_name || 'N/A'}</div>
+                            <div class="bank-account">${order.payment_info?.bank_number || 'N/A'}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <img src="${qrUrl}" alt="QR Code" class="qr-image" 
+                             onclick="showQRModal('${order.order_id}', '${order.payment_info?.bank_name || ''}', '${order.payment_info?.bank_number || ''}', '${order.amount || 0}', '${order.seller_info?.real_name || ''}', ${order.remainingOrderExpirySeconds || 0})">
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Generate QR URL
+    function generateQRUrl(order) {
+        const bankName = order.payment_info?.bank_name || '';
+        const accountNumber = order.payment_info?.bank_number || '';
+        const amount = Math.floor(order.amount || 0);
+        
+        if (!bankName || !accountNumber) {
+            return '/placeholder-qr.png';
+        }
+        
+        let qrParams = `?amount=${amount}`;
+        if (contentType === 'order_code' && order.order_id) {
+            qrParams += `&addInfo=${encodeURIComponent(order.order_id)}`;
+        }
+        
+        return `https://img.vietqr.io/image/${bankName.toLowerCase().replace(/\s+/g, '')}-${accountNumber}-qr_only.png${qrParams}`;
+    }
+
+    // Format currency
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN').format(amount);
+    }
+
+    // Format countdown
+    function formatCountdown(seconds) {
+        if (seconds <= 0) return '00:00';
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+
+    // Show QR modal
+    function showQRModal(orderId, bankName, accountNumber, amount, sellerName, remainingSeconds) {
+        const order = currentOrders.find(o => o.order_id === orderId);
+        if (!order) return;
+        
+        currentModalOrder = order;
+        
+        document.getElementById('qrModalImage').src = generateQRUrl(order);
+        document.getElementById('modalBank').textContent = bankName;
+        document.getElementById('modalAccount').textContent = accountNumber;
+        document.getElementById('modalSeller').textContent = sellerName;
+        document.getElementById('modalOrderId').textContent = orderId;
+        document.getElementById('modalAmount').textContent = formatCurrency(amount) + ' ₫';
+        document.getElementById('modalTimeLeft').textContent = formatCountdown(remainingSeconds);
+        
+        new bootstrap.Modal(document.getElementById('qrModal')).show();
+    }
+
+    // Mark order as paid
+    async function markOrderAsPaid() {
+        if (!currentModalOrder) return;
+        
+        try {
+            const response = await fetch(`/api/orders/${currentModalOrder.order_id}/mark-paid`, {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                showToast('success', 'Đã đánh dấu đơn hàng đã thanh toán!');
+                bootstrap.Modal.getInstance(document.getElementById('qrModal')).hide();
+                loadOrders();
+            }
+        } catch (error) {
+            showToast('error', 'Có lỗi xảy ra!');
+        }
+    }
+
+    // Regenerate all QR codes
+    function regenerateAllQRs() {
+        renderOrders();
+    }
+
+    // Load ads
+    async function loadAds(type = 'all') {
+        try {
+            const response = await fetch('/api/ads');
+            const data = await response.json();
+            
+            if (data.success) {
+                renderAds(data.data, type);
+            }
+        } catch (error) {
+            console.error('Error loading ads:', error);
+        }
+    }
+
+    // Render ads
+    function renderAds(ads, type) {
+        const sellTbody = document.querySelector('#pendingSellPriceTableBody');
+        const buyTbody = document.querySelector('#pendingBuyPriceTableBody');
+        
+        const sellAds = (ads || []).filter(ad => ad.type === 'sell');
+        const buyAds = (ads || []).filter(ad => ad.type === 'buy');
+        
+        if (sellTbody) {
+            sellTbody.innerHTML = sellAds.length === 0 ? 
+                '<tr><td colspan="6" class="empty-state"><p>Chưa có quảng cáo BÁN nào</p></td></tr>' :
+                sellAds.map(ad => `
+                    <tr>
+                        <td class="order-id">${ad.ad_id}</td>
+                        <td>${formatCurrency(ad.price || 0)} ₫</td>
+                        <td>${formatCurrency(ad.step || 0)} ₫</td>
+                        <td>${formatCurrency(ad.trans_amount || 0)} ₫</td>
+                        <td><span class="status-badge status-${ad.status === 1 ? 'waiting' : 'paid'}">${ad.status === 1 ? 'Đang chạy' : 'Tạm dừng'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-${ad.status === 1 ? 'warning' : 'success'}" onclick="toggleAdStatus('${ad.ad_id}', ${ad.status === 1 ? 0 : 1})">
+                                <i class="bi bi-${ad.status === 1 ? 'pause' : 'play'}-fill"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="removeAd('${ad.ad_id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+        
+        if (buyTbody) {
+            buyTbody.innerHTML = buyAds.length === 0 ? 
+                '<tr><td colspan="6" class="empty-state"><p>Chưa có quảng cáo MUA nào</p></td></tr>' :
+                buyAds.map(ad => `
+                    <tr>
+                        <td class="order-id">${ad.ad_id}</td>
+                        <td>${formatCurrency(ad.price || 0)} ₫</td>
+                        <td>${formatCurrency(ad.step || 0)} ₫</td>
+                        <td>${formatCurrency(ad.trans_amount || 0)} ₫</td>
+                        <td><span class="status-badge status-${ad.status === 1 ? 'waiting' : 'paid'}">${ad.status === 1 ? 'Đang chạy' : 'Tạm dừng'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-${ad.status === 1 ? 'warning' : 'success'}" onclick="toggleAdStatus('${ad.ad_id}', ${ad.status === 1 ? 0 : 1})">
+                                <i class="bi bi-${ad.status === 1 ? 'pause' : 'play'}-fill"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="removeAd('${ad.ad_id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+    }
+
+    // Toggle ad status
+    async function toggleAdStatus(adId, status) {
+        try {
+            const response = await fetch(`/api/ads/${adId}/toggle`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                showToast('success', data.message);
+                loadAds();
+            }
+        } catch (error) {
+            showToast('error', 'Có lỗi xảy ra!');
+        }
+    }
+
+    // Remove ad
+    async function removeAd(adId) {
+        if (!confirm('Bạn có chắc chắn muốn xóa quảng cáo này?')) return;
+        
+        try {
+            const response = await fetch(`/api/ads/${adId}`, {
+                method: 'DELETE'
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                showToast('success', 'Xóa quảng cáo thành công!');
+                loadAds();
+            }
+        } catch (error) {
+            showToast('error', 'Có lỗi xảy ra!');
+        }
+    }
+
+    // Show toast notification
+    function showToast(type, message) {
+        const toastContainer = document.querySelector('.toast-container');
+        if (!toastContainer) return;
+        
+        const toastId = 'toast-' + Date.now();
+        const toastClass = type === 'success' ? 'toast-success' : 'toast-error';
+        const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+        
+        const toastHtml = `
+            <div id="${toastId}" class="toast ${toastClass}" role="alert">
+                <div class="toast-header">
+                    <i class="bi ${icon} me-2"></i>
+                    <strong class="me-auto">${type === 'success' ? 'Thành công' : 'Lỗi'}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">${message}</div>
+            </div>
+        `;
+        
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
+        toast.show();
+        
+        toastElement.addEventListener('hidden.bs.toast', () => toastElement.remove());
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load initial data
+        loadOrders();
+        loadAds();
+        
+        // Setup countdown interval
+        countdownInterval = setInterval(() => {
+            const countdownCells = document.querySelectorAll('.countdown-cell');
+            countdownCells.forEach(cell => {
+                const currentText = cell.textContent;
+                if (currentText && currentText !== '00:00' && currentText !== '--') {
+                    const parts = currentText.split(':');
+                    const totalSeconds = parseInt(parts[0]) * 60 + parseInt(parts[1]);
+                    if (totalSeconds > 0) {
+                        const newSeconds = totalSeconds - 1;
+                        cell.textContent = formatCountdown(newSeconds);
+                    }
+                }
+            });
+        }, 1000);
+        
+        // Setup data refresh interval
+        dataRefreshInterval = setInterval(() => {
+            loadOrders();
+            if (document.querySelector('.tab.active')?.getAttribute('data-tab') === 'price') {
+                loadAds();
+            }
+        }, 30000); // Refresh every 30 seconds
+        
+        // Setup modal button
+        document.getElementById('markPaidBtn')?.addEventListener('click', markOrderAsPaid);
+    });
+</script>

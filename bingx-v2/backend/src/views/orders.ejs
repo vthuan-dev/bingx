@@ -1,0 +1,182 @@
+<%
+const layoutData = {
+    title: 'Quản lý đơn hàng - BingX P2P',
+    body: `
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-list-ul me-2"></i>Danh sách đơn hàng
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Filters -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <select class="form-select" id="tradeTypeFilter">
+                            <option value="">Tất cả loại giao dịch</option>
+                            <option value="1">Mua</option>
+                            <option value="2">Bán</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="orderStatusFilter">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="1">Chờ thanh toán</option>
+                            <option value="2">Đã thanh toán</option>
+                            <option value="3">Hoàn thành</option>
+                            <option value="4">Đã hủy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary" onclick="loadOrders()">
+                            <i class="bi bi-search me-1"></i>Tìm kiếm
+                        </button>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <button class="btn btn-success" onclick="loadOrders()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Orders Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Trạng thái</th>
+                                <th>Mã đơn hàng</th>
+                                <th>Số lượng</th>
+                                <th>Giá</th>
+                                <th>Tổng tiền</th>
+                                <th>Thời gian còn lại</th>
+                                <th>Người bán</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Đang tải...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load orders on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadOrders();
+    });
+
+    function loadOrders() {
+        const tradeType = document.getElementById('tradeTypeFilter').value;
+        const orderStatus = document.getElementById('orderStatusFilter').value;
+        
+        fetch(`/api/orders?tradeType=${tradeType}&orderStatus=${orderStatus}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayOrders(data.orders);
+                } else {
+                    console.error('Error loading orders:', data.message);
+                    displayError('Không thể tải danh sách đơn hàng');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                displayError('Lỗi kết nối');
+            });
+    }
+
+    function displayOrders(orders) {
+        const tbody = document.getElementById('ordersTableBody');
+        
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Không có đơn hàng nào</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = orders.map(order => `
+            <tr>
+                <td>
+                    <span class="badge ${getStatusBadgeClass(order.orderStatus)}">
+                        ${getStatusText(order.orderStatus)}
+                    </span>
+                </td>
+                <td><code>${order.orderNo}</code></td>
+                <td>${order.quantity} USDT</td>
+                <td>${formatCurrency(order.price)} VND</td>
+                <td>${formatCurrency(order.fiatAmount)} VND</td>
+                <td>${formatTime(order.remainingTime)}</td>
+                <td>${order.sellerInfo ? order.sellerInfo.realName : 'N/A'}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewOrder('${order.orderNo}')">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="modifyOrder('${order.orderNo}')">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getStatusBadgeClass(status) {
+        switch(status) {
+            case 1: return 'bg-warning';
+            case 2: return 'bg-info';
+            case 3: return 'bg-success';
+            case 4: return 'bg-danger';
+            default: return 'bg-secondary';
+        }
+    }
+
+    function getStatusText(status) {
+        switch(status) {
+            case 1: return 'Chờ thanh toán';
+            case 2: return 'Đã thanh toán';
+            case 3: return 'Hoàn thành';
+            case 4: return 'Đã hủy';
+            default: return 'Không xác định';
+        }
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN').format(amount);
+    }
+
+    function formatTime(seconds) {
+        if (seconds <= 0) return 'Hết hạn';
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function displayError(message) {
+        const tbody = document.getElementById('ordersTableBody');
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger">${message}</td></tr>`;
+    }
+
+    function viewOrder(orderNo) {
+        alert(`Xem chi tiết đơn hàng: ${orderNo}`);
+    }
+
+    function modifyOrder(orderNo) {
+        alert(`Chỉnh sửa đơn hàng: ${orderNo}`);
+    }
+</script>
+    `
+};
+%>
+<%- include('layout', layoutData) %>
